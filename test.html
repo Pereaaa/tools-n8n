@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaimen Intelligence — Test Environment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:         #0d0d0b;
+      --bg-2:       #131310;
+      --bg-3:       #1a1a16;
+      --surface:    #1e1e19;
+      --border:     rgba(240,236,228,0.08);
+      --border-md:  rgba(240,236,228,0.13);
+      --border-hi:  rgba(240,236,228,0.22);
+      --text:       #f0ece4;
+      --text-2:     #c8c2b6;
+      --text-3:     #7a7468;
+      --gold:       #8a6a2a;
+      --gold-lt:    #b8924a;
+      --gold-hi:    #d4aa6a;
+      --gold-bg:    rgba(138,106,42,0.08);
+      --gold-glow:  rgba(138,106,42,0.18);
+      --blue:       #2a5a8a;
+      --blue-lt:    #4a82b8;
+      --blue-bg:    rgba(42,90,138,0.08);
+      --blue-glow:  rgba(42,90,138,0.18);
+      --amber:      #c07a18;
+      --amber-lt:   #e09a38;
+      --amber-bg:   rgba(192,122,24,0.08);
+      --amber-glow: rgba(192,122,24,0.22);
+      --green:      #3a7a5a;
+      --red:        #8a3a2a;
+      --mono:       'DM Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-top: 38px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ── TEST BANNER ── */
+    .test-banner {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 38px;
+      background: var(--amber);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 200;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .test-banner-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.5);
+      animation: pulse 1.5s infinite;
+    }
+    .test-banner-text {
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .test-banner-divider {
+      width: 1px; height: 14px;
+      background: rgba(255,255,255,0.25);
+    }
+    .test-banner-sub {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: rgba(255,255,255,0.6);
+      letter-spacing: 0.06em;
+    }
+
+    /* ── LAYOUT ── */
+    .page {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      min-height: calc(100vh - 38px);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── LEFT PANEL ── */
+    .panel-left {
+      background: var(--bg-2);
+      border-right: 1px solid var(--border);
+      padding: 48px 36px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 38px;
+      height: calc(100vh - 38px);
+      overflow-y: auto;
+    }
+    .panel-left::-webkit-scrollbar { width: 0; }
+
+    .panel-left::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--amber), transparent);
+      opacity: 0.7;
+    }
+
+    .logo-wrap { margin-bottom: 44px; }
+    .logo-wrap img {
+      height: 19px;
+      width: auto;
+      display: block;
+      filter: brightness(0) invert(1);
+      opacity: 0.85;
+    }
+
+    .eyebrow {
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--amber-lt);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .eyebrow::before {
+      content: '';
+      display: block;
+      width: 16px; height: 1px;
+      background: var(--amber);
+    }
+
+    .headline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.9rem;
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .headline em { font-style: italic; color: var(--amber-lt); }
+
+    .descriptor {
+      font-size: 0.74rem;
+      color: var(--text-3);
+      line-height: 1.75;
+      margin-bottom: 24px;
+    }
+
+    /* ── ENV CARD ── */
+    .env-card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .env-card-title {
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .env-dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--amber);
+      animation: pulse 1.5s infinite;
+    }
+    .env-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .env-row:last-child { margin-bottom: 0; }
+    .env-key {
+      font-family: var(--mono);
+      font-size: 8px;
+      color: var(--text-3);
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+      width: 56px;
+    }
+    .env-val {
+      font-family: var(--mono);
+      font-size: 8px;
+      color: var(--amber-lt);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ── TEST LOG ── */
+    .log-section { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+
+    .log-title {
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .log-clear {
+      background: none;
+      border: none;
+      color: var(--text-3);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 8px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .log-clear:hover { color: var(--red); }
+
+    .log-list {
+      flex: 1;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 10px;
+      min-height: 120px;
+      max-height: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .log-list::-webkit-scrollbar { width: 1px; }
+    .log-list::-webkit-scrollbar-thumb { background: var(--border-md); }
+
+    .log-entry {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 9px;
+      line-height: 1.5;
+    }
+    .log-time { color: var(--text-3); flex-shrink: 0; }
+    .log-type { color: var(--text-3); flex-shrink: 0; width: 10px; }
+    .log-msg { color: var(--text-2); }
+    .log-msg.success { color: var(--green); }
+    .log-msg.error   { color: var(--red); }
+    .log-msg.reverse { color: var(--blue-lt); }
+    .log-empty { font-family: var(--mono); font-size: 9px; color: var(--text-3); }
+
+    .left-footer {
+      font-size: 0.62rem;
+      color: var(--text-3);
+      letter-spacing: 0.05em;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── RIGHT PANEL ── */
+    .panel-right {
+      padding: 52px 64px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-right-inner { max-width: 600px; }
+
+    /* ── TABS ── */
+    .test-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 36px;
+      gap: 0;
+    }
+    .test-tab {
+      background: none;
+      border: none;
+      color: var(--text-3);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 12px 20px 12px 0;
+      cursor: pointer;
+      border-bottom: 1px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.25s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .test-tab + .test-tab { padding-left: 20px; }
+    .test-tab:hover { color: var(--text-2); }
+    .test-tab.active { color: var(--amber-lt); border-bottom-color: var(--amber); }
+    .tab-dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .test-panel { display: none; }
+    .test-panel.active { display: block; }
+
+    /* ── FORM ── */
+    .form-section-label {
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--amber-lt);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .form-section-label::before {
+      content: '';
+      display: block;
+      width: 14px; height: 1px;
+      background: var(--amber);
+    }
+    .form-section-label.blue { color: var(--blue-lt); }
+    .form-section-label.blue::before { background: var(--blue-lt); }
+
+    .field-group { display: flex; flex-direction: column; gap: 24px; margin-bottom: 28px; }
+    .field { position: relative; }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--amber-lt);
+      margin-bottom: 10px;
+    }
+    .field-label.blue { color: var(--blue-lt); }
+    .field-hint { font-size: 9px; color: var(--text-3); text-transform: none; letter-spacing: 0.02em; font-weight: 300; }
+
+    .field-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-md);
+      padding: 10px 0;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 300;
+      outline: none;
+      transition: border-color 0.3s;
+      caret-color: var(--amber-lt);
+    }
+    .field-input::placeholder { color: var(--text-3); font-size: 0.82rem; }
+    .field-input:focus { border-bottom-color: transparent; }
+    .field-input.blue-caret { caret-color: var(--blue-lt); }
+
+    .field-line {
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0%; height: 1px;
+      background: linear-gradient(90deg, var(--amber), var(--amber-lt));
+      transition: width 0.45s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: 0 0 6px var(--amber-glow);
+    }
+    .field-line.blue { background: linear-gradient(90deg, var(--blue), var(--blue-lt)); box-shadow: 0 0 6px var(--blue-glow); }
+    .field-input:focus ~ .field-line { width: 100%; }
+
+    /* ── SUBMIT ── */
+    .btn-submit {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: transparent;
+      border: 1px solid var(--amber);
+      color: var(--amber-lt);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 16px 24px;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-submit::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--amber);
+      transform: translateX(-101%);
+      transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+      z-index: 0;
+    }
+    .btn-submit:hover { color: var(--bg); }
+    .btn-submit:hover::before { transform: translateX(0); }
+    .btn-text, .btn-arrow { position: relative; z-index: 1; }
+    .btn-arrow { width: 15px; height: 15px; transition: transform 0.3s; }
+    .btn-submit:hover .btn-arrow { transform: translateX(4px); }
+    .btn-submit:disabled { opacity: 0.2; cursor: not-allowed; }
+    .btn-submit:disabled::before { transform: translateX(-101%) !important; }
+
+    .btn-submit.reverse-mode { border-color: var(--blue-lt); color: var(--blue-lt); }
+    .btn-submit.reverse-mode::before { background: var(--blue-lt); }
+
+    /* ── LOADER ── */
+    .loader { display: none; flex-direction: column; gap: 10px; margin-top: 20px; }
+    .loader.visible { display: flex; }
+
+    .loader-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.68rem;
+      color: var(--text-3);
+      letter-spacing: 0.06em;
+    }
+    .loader-msg-text { color: var(--text-2); }
+
+    .dots span {
+      display: inline-block;
+      width: 3px; height: 3px;
+      border-radius: 50%;
+      background: var(--amber);
+      margin: 0 2px;
+      animation: dot 1.4s infinite;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    .progress-bar { height: 1px; background: var(--border); position: relative; overflow: hidden; }
+    .progress-fill {
+      position: absolute;
+      left: 0; top: 0; height: 100%;
+      background: linear-gradient(90deg, var(--amber), var(--amber-lt));
+      width: 0%; transition: width 0.6s ease;
+      box-shadow: 0 0 8px var(--amber-glow);
+    }
+    .progress-fill.reverse { background: linear-gradient(90deg, var(--blue), var(--blue-lt)); box-shadow: 0 0 8px var(--blue-glow); }
+
+    /* ── RESPONSE VIEWER ── */
+    .response-viewer {
+      display: none;
+      margin-top: 24px;
+      border: 1px solid var(--border);
+      animation: fadeUp 0.4s ease forwards;
+    }
+    .response-viewer.visible { display: block; }
+
+    .response-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-3);
+    }
+    .response-status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .response-status-dot.ok    { background: var(--green); box-shadow: 0 0 6px rgba(58,122,90,0.5); }
+    .response-status-dot.error { background: var(--red);   box-shadow: 0 0 6px rgba(138,58,42,0.5); }
+
+    .response-status-text {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-2);
+      letter-spacing: 0.04em;
+    }
+    .response-time {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--text-3);
+      margin-left: auto;
+      letter-spacing: 0.04em;
+    }
+
+    .response-body {
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-2);
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 280px;
+      overflow-y: auto;
+      background: var(--bg);
+    }
+    .response-body::-webkit-scrollbar { width: 2px; }
+    .response-body::-webkit-scrollbar-thumb { background: var(--border-md); }
+
+    /* ── STATUS ── */
+    .status-box {
+      display: none;
+      margin-top: 16px;
+      padding: 16px 20px;
+      border-left: 1px solid var(--amber);
+      background: var(--amber-bg);
+      animation: fadeUp 0.4s ease forwards;
+    }
+    .status-box.error { border-color: var(--red); background: rgba(138,58,42,0.07); }
+    .status-box.visible { display: block; }
+    .status-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      font-weight: 400;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .status-body { font-size: 0.74rem; color: var(--text-3); line-height: 1.7; }
+
+    .form-note {
+      margin-top: 16px;
+      font-size: 0.62rem;
+      color: var(--text-3);
+      letter-spacing: 0.06em;
+      text-align: center;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes dot {
+      0%, 80%, 100% { transform: scale(0.5); opacity: 0.3; }
+      40%            { transform: scale(1); opacity: 1; }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.25; }
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.55s ease forwards;
+    }
+    .fade-in:nth-child(1) { animation-delay: 0.04s; }
+    .fade-in:nth-child(2) { animation-delay: 0.1s; }
+    .fade-in:nth-child(3) { animation-delay: 0.17s; }
+    .fade-in:nth-child(4) { animation-delay: 0.24s; }
+    .fade-in:nth-child(5) { animation-delay: 0.31s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 860px) {
+      .page { grid-template-columns: 1fr; }
+      .panel-left {
+        position: static;
+        height: auto;
+        padding: 32px 24px 36px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .panel-right { padding: 36px 24px 56px; }
+      .panel-right-inner { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── TEST BANNER ── -->
+<div class="test-banner">
+  <span class="test-banner-dot"></span>
+  <span class="test-banner-text">Test Environment</span>
+  <span class="test-banner-divider"></span>
+  <span class="test-banner-sub">webhook-test · not production</span>
+</div>
+
+<div class="page">
+
+  <!-- ── LEFT PANEL ── -->
+  <aside class="panel-left">
+
+    <div class="logo-wrap fade-in">
+      <img src="https://kaimenglobal.com/wp-content/uploads/2022/12/kaimen-global-partners-black-logo-1.png" alt="Kaimen Global Partners" />
+    </div>
+
+    <p class="eyebrow fade-in">Dev Harness</p>
+    <h1 class="headline fade-in">Webhook<br /><em>test console.</em></h1>
+    <p class="descriptor fade-in">Fire test payloads against <code style="font-family:var(--mono);font-size:0.7rem;color:var(--amber-lt);">/webhook-test/</code> endpoints and inspect raw n8n responses in real time.</p>
+
+    <!-- Env card -->
+    <div class="env-card fade-in">
+      <div class="env-card-title">
+        <span class="env-dot"></span>
+        Endpoints
+      </div>
+      <div class="env-row">
+        <span class="env-key">brand</span>
+        <span class="env-val" id="wh-brand-display">—</span>
+      </div>
+      <div class="env-row">
+        <span class="env-key">reverse</span>
+        <span class="env-val" id="wh-reverse-display">—</span>
+      </div>
+    </div>
+
+    <!-- Test log -->
+    <div class="log-section fade-in">
+      <div class="log-title">
+        Run Log
+        <button class="log-clear" onclick="clearLog()">Clear</button>
+      </div>
+      <div class="log-list" id="test-log">
+        <span class="log-empty">No runs yet</span>
+      </div>
+    </div>
+
+    <p class="left-footer">Kaimen Global Partners · Internal test — not production</p>
+
+  </aside>
+
+  <!-- ── RIGHT PANEL ── -->
+  <main class="panel-right">
+    <div class="panel-right-inner">
+
+      <!-- Tabs -->
+      <div class="test-tabs fade-in">
+        <button class="test-tab active" onclick="switchTestTab('brand')">
+          <span class="tab-dot"></span>
+          Brand Analysis
+        </button>
+        <button class="test-tab" onclick="switchTestTab('reverse')">
+          <span class="tab-dot"></span>
+          Portfolio Matching
+        </button>
+      </div>
+
+      <!-- ── BRAND TEST ── -->
+      <div class="test-panel active fade-in" id="test-brand">
+
+        <div class="form-section-label">Test payload — Brand Analysis</div>
+
+        <div class="field-group">
+          <div class="field">
+            <label class="field-label" for="t-brand-name">
+              Brand Name
+              <span class="field-hint">Required</span>
+            </label>
+            <input class="field-input" id="t-brand-name" type="text" placeholder="e.g. Glenfiddich" autocomplete="off" maxlength="200" />
+            <div class="field-line"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="t-brand-url">
+              Brand Website
+              <span class="field-hint">https://</span>
+            </label>
+            <input class="field-input" id="t-brand-url" type="url" placeholder="https://www.brand.com" autocomplete="off" maxlength="500" />
+            <div class="field-line"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="t-brand-email">
+              Recipient Email
+              <span class="field-hint">Required</span>
+            </label>
+            <input class="field-input" id="t-brand-email" type="email" placeholder="test@company.com" autocomplete="off" maxlength="254" />
+            <div class="field-line"></div>
+          </div>
+        </div>
+
+        <button class="btn-submit" id="btn-test-brand" onclick="fireTest('brand')">
+          <span class="btn-text">Fire Test Webhook</span>
+          <svg class="btn-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M3 8h10M9 4l4 4-4 4"/>
+          </svg>
+        </button>
+
+      </div>
+
+      <!-- ── REVERSE TEST ── -->
+      <div class="test-panel fade-in" id="test-reverse">
+
+        <div class="form-section-label blue">Test payload — Portfolio Matching</div>
+
+        <div class="field-group">
+          <div class="field">
+            <label class="field-label blue" for="t-dist-name">
+              Distributor Name
+              <span class="field-hint">Required</span>
+            </label>
+            <input class="field-input blue-caret" id="t-dist-name" type="text" placeholder="e.g. Eurowingate" autocomplete="off" maxlength="200" />
+            <div class="field-line blue"></div>
+          </div>
+          <div class="field">
+            <label class="field-label blue" for="t-dist-url">
+              Distributor Website
+              <span class="field-hint">https://</span>
+            </label>
+            <input class="field-input blue-caret" id="t-dist-url" type="url" placeholder="https://www.distributor.com" autocomplete="off" maxlength="500" />
+            <div class="field-line blue"></div>
+          </div>
+          <div class="field">
+            <label class="field-label blue" for="t-dist-email">
+              Recipient Email
+              <span class="field-hint">Required</span>
+            </label>
+            <input class="field-input blue-caret" id="t-dist-email" type="email" placeholder="test@company.com" autocomplete="off" maxlength="254" />
+            <div class="field-line blue"></div>
+          </div>
+        </div>
+
+        <button class="btn-submit reverse-mode" id="btn-test-reverse" onclick="fireTest('reverse')">
+          <span class="btn-text">Fire Test Webhook</span>
+          <svg class="btn-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M3 8h10M9 4l4 4-4 4"/>
+          </svg>
+        </button>
+
+      </div>
+
+      <!-- Shared loader, response viewer, status — below tabs -->
+      <div class="loader" id="loader">
+        <div class="loader-top">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="loader-msg-text" id="loader-msg">Sending request…</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="response-viewer" id="response-viewer">
+        <div class="response-header">
+          <span class="response-status-dot" id="response-dot"></span>
+          <span class="response-status-text" id="response-status-text"></span>
+          <span class="response-time" id="response-time-display"></span>
+        </div>
+        <pre class="response-body" id="response-body"></pre>
+      </div>
+
+      <div class="status-box" id="status-box">
+        <div class="status-title" id="status-title"></div>
+        <div class="status-body" id="status-body"></div>
+      </div>
+
+      <p class="form-note" style="margin-top:20px;">Press Enter to fire · Responses appear below</p>
+
+    </div>
+  </main>
+
+</div>
+
+<script>
+  const WEBHOOKS = {
+    brand:   'https://app.parenas.me/webhook-test/fed1ec7a-89b1-4749-b95f-011be9c787ec',
+    reverse: 'https://app.parenas.me/webhook-test/kaimen-reverse-matching'
+  };
+  let lastTestTime = 0;
+  const TEST_COOLDOWN_MS = 10000;
+
+  document.getElementById('wh-brand-display').textContent   = '…' + WEBHOOKS.brand.slice(-30);
+  document.getElementById('wh-reverse-display').textContent = '…' + WEBHOOKS.reverse.slice(-30);
+
+  function switchTestTab(mode) {
+    document.querySelectorAll('.test-tab').forEach((t, i) => {
+      t.classList.toggle('active', (i === 0 && mode === 'brand') || (i === 1 && mode === 'reverse'));
+    });
+    document.getElementById('test-brand').classList.toggle('active', mode === 'brand');
+    document.getElementById('test-reverse').classList.toggle('active', mode === 'reverse');
+    document.getElementById('response-viewer').classList.remove('visible');
+    document.getElementById('status-box').classList.remove('visible', 'error');
+    const fill = document.getElementById('progress-fill');
+    fill.className = 'progress-fill' + (mode === 'reverse' ? ' reverse' : '');
+  }
+
+  function getLog() {
+    try { return JSON.parse(localStorage.getItem('kaimen_test_log') || '[]'); }
+    catch { return []; }
+  }
+  function addLog(msg, type = 'info') {
+    const log = getLog();
+    log.unshift({ msg, type, time: Date.now() });
+    localStorage.setItem('kaimen_test_log', JSON.stringify(log.slice(0, 40)));
+    renderLog();
+  }
+  function clearLog() { localStorage.removeItem('kaimen_test_log'); renderLog(); }
+  function renderLog() {
+    const c   = document.getElementById('test-log');
+    const log = getLog();
+    if (!log.length) { c.innerHTML = '<span class="log-empty">No runs yet</span>'; return; }
+    c.innerHTML = log.map(e => {
+      const t    = new Date(e.time).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const icon = e.type === 'success' ? '✓' : e.type === 'error' ? '✗' : e.type === 'reverse' ? '↺' : '→';
+      return `<div class="log-entry"><span class="log-time">${t}</span><span class="log-type">${icon}</span><span class="log-msg ${e.type}">${escapeHtml(e.msg)}</span></div>`;
+    }).join('');
+  }
+
+  async function fireTest(mode) {
+    let payload, webhookUrl, btnId;
+
+    const nowCheck = Date.now();
+    if (nowCheck - lastTestTime < TEST_COOLDOWN_MS) {
+      const secs = Math.ceil((TEST_COOLDOWN_MS - (nowCheck - lastTestTime)) / 1000);
+      showStatus('error', 'Please wait', `Cooldown: ${secs}s remaining.`);
+      return;
+    }
+    lastTestTime = nowCheck;
+
+    if (mode === 'brand') {
+      const name  = sanitizeText(document.getElementById('t-brand-name').value.trim(), 200);
+      const url   = document.getElementById('t-brand-url').value.trim().slice(0, 500);
+      const email = document.getElementById('t-brand-email').value.trim().slice(0, 254);
+      if (!name)                         { showStatus('error', 'Brand name required', ''); return; }
+      if (!url || !isValidUrl(url))       { showStatus('error', 'Valid URL required', ''); return; }
+      if (!email || !isValidEmail(email)) { showStatus('error', 'Valid email required', ''); return; }
+      payload    = { brand_name: name, brand_url: url, recipient_email: email, timestamp: new Date().toISOString(), workflow: 'brand_analysis' };
+      webhookUrl = WEBHOOKS.brand;
+      btnId      = 'btn-test-brand';
+      addLog(`Brand → ${name} (${url})`, 'info');
+    } else {
+      const name  = sanitizeText(document.getElementById('t-dist-name').value.trim(), 200);
+      const url   = document.getElementById('t-dist-url').value.trim().slice(0, 500);
+      const email = document.getElementById('t-dist-email').value.trim().slice(0, 254);
+      if (!name)                         { showStatus('error', 'Distributor name required', ''); return; }
+      if (!url || !isValidUrl(url))       { showStatus('error', 'Valid URL required', ''); return; }
+      if (!email || !isValidEmail(email)) { showStatus('error', 'Valid email required', ''); return; }
+      payload    = { dist_name: name, dist_url: url, recipient_email: email, timestamp: new Date().toISOString(), workflow: 'reverse_matching' };
+      webhookUrl = WEBHOOKS.reverse;
+      btnId      = 'btn-test-reverse';
+      addLog(`Reverse → ${name} (${url})`, 'reverse');
+    }
+
+    const btn    = document.getElementById(btnId);
+    const loader = document.getElementById('loader');
+    const fill   = document.getElementById('progress-fill');
+
+    btn.disabled = true;
+    loader.classList.add('visible');
+    document.getElementById('status-box').classList.remove('visible', 'error');
+    document.getElementById('response-viewer').classList.remove('visible');
+    document.getElementById('loader-msg').textContent = 'Sending request…';
+    fill.style.width = '35%';
+
+    const startTime = Date.now();
+
+    try {
+      fill.style.width = '65%';
+      const response = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
+      fill.style.width = '100%';
+
+      let responseText = '';
+      try { responseText = await response.text(); } catch { responseText = '(empty)'; }
+
+      const viewer  = document.getElementById('response-viewer');
+      const dot     = document.getElementById('response-dot');
+      const stText  = document.getElementById('response-status-text');
+      const rBody   = document.getElementById('response-body');
+      const rTime   = document.getElementById('response-time-display');
+
+      viewer.classList.add('visible');
+      dot.className     = `response-status-dot ${response.ok ? 'ok' : 'error'}`;
+      stText.textContent = `HTTP ${response.status} ${response.statusText}`;
+      rTime.textContent  = `${elapsed}s · ${new Date().toLocaleTimeString('en-GB')}`;
+
+      try { rBody.textContent = JSON.stringify(JSON.parse(responseText), null, 2); }
+      catch { rBody.textContent = responseText || '(no body)'; }
+
+      if (response.ok) {
+        addLog(`✓ HTTP ${response.status} — ${elapsed}s`, 'success');
+        showStatus('success', 'Webhook triggered', `HTTP ${response.status} in ${elapsed}s. Check the response panel and n8n execution log.`);
+      } else {
+        addLog(`✗ HTTP ${response.status} — ${elapsed}s`, 'error');
+        showStatus('error', `HTTP ${response.status}`, 'Server returned an error. Check the response panel below.');
+      }
+    } catch (err) {
+      fill.style.width = '100%';
+      addLog(`✗ Network error — ${err.message}`, 'error');
+      showStatus('error', 'Network error', err.message || 'Could not reach the webhook endpoint.');
+    } finally {
+      btn.disabled = false;
+      setTimeout(() => { loader.classList.remove('visible'); fill.style.width = '0%'; }, 600);
+    }
+  }
+
+  function showStatus(type, title, body) {
+    const box = document.getElementById('status-box');
+    box.className = 'status-box visible' + (type === 'error' ? ' error' : '');
+    document.getElementById('status-title').textContent = title;
+    document.getElementById('status-body').textContent  = body;
+  }
+
+  function isValidUrl(str) {
+    try {
+      const u = new URL(str);
+      if (!['http:', 'https:'].includes(u.protocol)) return false;
+      const h = u.hostname.toLowerCase();
+      if (h === 'localhost' || h === '0.0.0.0') return false;
+      if (/^127\./.test(h) || /^10\./.test(h) || /^192\.168\./.test(h)) return false;
+      if (/^172\.(1[6-9]|2\d|3[01])\./.test(h)) return false;
+      if (/^169\.254\./.test(h)) return false;
+      if (h.endsWith('.internal') || h.endsWith('.local')) return false;
+      return u.hostname.includes('.');
+    } catch { return false; }
+  }
+  function isValidEmail(str) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(str) && str.length <= 254; }
+  function sanitizeText(str, maxLen = 500) {
+    return String(str || '')
+      .replace(/<[^>]*>/g, '')
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+      .trim()
+      .slice(0, maxLen);
+  }
+  function escapeHtml(str) { return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const brandActive = document.getElementById('test-brand').classList.contains('active');
+      fireTest(brandActive ? 'brand' : 'reverse');
+    }
+  });
+
+  renderLog();
+</script>
+</body>
+</html>

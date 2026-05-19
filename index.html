@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaimen Intelligence — Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:         #0d0d0b;
+      --bg-2:       #131310;
+      --bg-3:       #1a1a16;
+      --surface:    #1e1e19;
+      --border:     rgba(240,236,228,0.08);
+      --border-md:  rgba(240,236,228,0.13);
+      --border-hi:  rgba(240,236,228,0.22);
+      --text:       #f0ece4;
+      --text-2:     #c8c2b6;
+      --text-3:     #7a7468;
+      --gold:       #8a6a2a;
+      --gold-lt:    #b8924a;
+      --gold-hi:    #d4aa6a;
+      --gold-bg:    rgba(138,106,42,0.08);
+      --gold-glow:  rgba(138,106,42,0.18);
+      --blue:       #2a5a8a;
+      --blue-lt:    #4a82b8;
+      --blue-bg:    rgba(42,90,138,0.08);
+      --blue-glow:  rgba(42,90,138,0.18);
+      --green:      #3a7a5a;
+      --red:        #8a3a2a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ── LAYOUT ── */
+    .page {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── LEFT PANEL ── */
+    .panel-left {
+      background: var(--bg-2);
+      border-right: 1px solid var(--border);
+      padding: 52px 40px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .panel-left::-webkit-scrollbar { width: 0; }
+
+    /* thin gold line top of left panel */
+    .panel-left::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0.6;
+    }
+
+    .logo-wrap { margin-bottom: 52px; }
+    .logo-wrap img {
+      height: 20px;
+      width: auto;
+      display: block;
+      filter: brightness(0) invert(1);
+      opacity: 0.9;
+    }
+
+    .eyebrow {
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold-lt);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .eyebrow::before {
+      content: '';
+      display: block;
+      width: 18px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .headline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.1rem;
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    .headline em {
+      font-style: italic;
+      color: var(--gold-hi);
+      font-weight: 300;
+    }
+
+    .descriptor {
+      font-size: 0.76rem;
+      color: var(--text-3);
+      line-height: 1.75;
+      letter-spacing: 0.01em;
+    }
+
+    /* ── MODE SWITCHER ── */
+    .mode-switcher {
+      display: flex;
+      margin-top: 32px;
+      border: 1px solid var(--border-md);
+      position: relative;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .mode-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-3);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 13px 10px;
+      cursor: pointer;
+      transition: color 0.3s;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .mode-btn:first-child { border-right: 1px solid var(--border); }
+    .mode-btn.active { color: var(--bg); }
+    .mode-btn:not(.active):hover { color: var(--text-2); }
+
+    .mode-slider {
+      position: absolute;
+      top: 0; left: 0;
+      width: 50%; height: 100%;
+      background: var(--gold-lt);
+      transition: left 0.4s cubic-bezier(0.4,0,0.2,1);
+      z-index: 0;
+    }
+    .mode-slider.right { left: 50%; }
+    .mode-slider.reverse { background: var(--blue-lt); }
+
+    .mode-icon { width: 11px; height: 11px; }
+
+    /* ── PIPELINE ── */
+    .pipeline {
+      margin-top: 30px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pipeline-label {
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 16px;
+    }
+
+    .pipeline-steps { display: flex; flex-direction: column; }
+
+    .pipeline-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 8px 0;
+      position: relative;
+    }
+    .pipeline-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 5px; top: 22px;
+      width: 1px;
+      height: calc(100% - 8px);
+      background: var(--border);
+    }
+
+    .pipeline-dot {
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      border: 1px solid var(--border-md);
+      background: var(--bg);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .pipeline-dot-inner {
+      width: 3px; height: 3px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+    .pipeline-dot-inner.blue { background: var(--blue-lt); }
+
+    .pipeline-step-text {
+      font-size: 11px;
+      color: var(--text-3);
+      line-height: 1.5;
+    }
+    .pipeline-step-text strong {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-2);
+      letter-spacing: 0.03em;
+      margin-bottom: 1px;
+    }
+
+    /* ── STATS ── */
+    .stats-strip {
+      display: flex;
+      margin-top: 22px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .stat-item {
+      flex: 1;
+      padding: 12px 14px;
+      border-right: 1px solid var(--border);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      font-weight: 300;
+      color: var(--gold-hi);
+      line-height: 1;
+      display: block;
+      margin-bottom: 3px;
+    }
+    .stat-label {
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-3);
+    }
+
+    /* ── HISTORY ── */
+    .history-section { margin-top: 22px; }
+
+    .history-title {
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .history-clear {
+      background: none;
+      border: none;
+      color: var(--text-3);
+      font-size: 8px;
+      font-family: 'DM Sans', sans-serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .history-clear:hover { color: var(--red); }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+    .history-list::-webkit-scrollbar { width: 1px; }
+    .history-list::-webkit-scrollbar-thumb { background: var(--border-md); }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--bg);
+    }
+    .history-item:hover {
+      border-color: var(--border-md);
+      background: var(--bg-3);
+    }
+    .history-item-info { flex: 1; min-width: 0; }
+    .history-brand {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 1px;
+    }
+    .history-meta {
+      font-size: 9px;
+      color: var(--text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .history-type-tag {
+      font-size: 7px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 2px 5px;
+      flex-shrink: 0;
+    }
+    .history-type-tag.brand   { background: var(--gold-bg);  color: var(--gold-lt); }
+    .history-type-tag.reverse { background: var(--blue-bg);  color: var(--blue-lt); }
+    .history-status {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .history-status.sent    { background: var(--green); }
+    .history-status.pending { background: var(--gold); }
+    .history-status.error   { background: var(--red); }
+    .history-reload {
+      font-size: 10px;
+      color: var(--text-3);
+      flex-shrink: 0;
+      transition: color 0.2s;
+    }
+    .history-item:hover .history-reload { color: var(--gold-lt); }
+    .history-empty {
+      font-size: 11px;
+      color: var(--text-3);
+      font-style: italic;
+      padding: 6px 0;
+    }
+
+    .db-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      margin-top: 12px;
+      background: var(--bg);
+    }
+    .db-dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    .left-footer {
+      font-size: 0.62rem;
+      color: var(--text-3);
+      letter-spacing: 0.05em;
+      margin-top: auto;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── RIGHT PANEL ── */
+    .panel-right {
+      padding: 72px 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .form-inner { max-width: 580px; }
+
+    /* decorative corner lines */
+    .form-inner::before {
+      content: '';
+      display: block;
+      width: 32px;
+      height: 1px;
+      background: var(--gold);
+      margin-bottom: 32px;
+      opacity: 0.5;
+    }
+
+    .workflow-panel { display: none; }
+    .workflow-panel.active { display: block; }
+
+    /* ── FORM HEADER ── */
+    .form-header { margin-bottom: 40px; }
+
+    .form-tag {
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold-lt);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .form-tag.blue-tag { color: var(--blue-lt); }
+    .form-tag-dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: pulse 2s infinite;
+    }
+    .form-tag-dot.blue { background: var(--blue-lt); }
+
+    .form-label-main {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 300;
+      color: var(--text);
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+    .form-label-main em {
+      font-style: italic;
+      color: var(--gold-hi);
+    }
+
+    .form-sub {
+      font-size: 0.76rem;
+      color: var(--text-3);
+      letter-spacing: 0.01em;
+      line-height: 1.7;
+    }
+
+    /* ── FIELDS ── */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      margin-bottom: 32px;
+    }
+
+    .field { position: relative; }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold-lt);
+      margin-bottom: 11px;
+    }
+    .field-label.blue { color: var(--blue-lt); }
+
+    .field-hint {
+      font-size: 9px;
+      color: var(--text-3);
+      text-transform: none;
+      letter-spacing: 0.02em;
+      font-weight: 300;
+    }
+
+    .field-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-md);
+      padding: 10px 0;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 300;
+      outline: none;
+      transition: border-color 0.3s;
+      caret-color: var(--gold-lt);
+    }
+    .field-input::placeholder { color: var(--text-3); font-size: 0.84rem; }
+    .field-input:focus { border-bottom-color: transparent; }
+    .field-input.blue-caret { caret-color: var(--blue-lt); }
+
+    .field-line {
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0%;
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-hi));
+      transition: width 0.45s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: 0 0 6px var(--gold-glow);
+    }
+    .field-line.blue { background: linear-gradient(90deg, var(--blue), var(--blue-lt)); box-shadow: 0 0 6px var(--blue-glow); }
+    .field-input:focus ~ .field-line { width: 100%; }
+
+    .field-textarea {
+      width: 100%;
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      padding: 13px 15px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.83rem;
+      font-weight: 300;
+      outline: none;
+      resize: vertical;
+      min-height: 64px;
+      max-height: 120px;
+      transition: border-color 0.3s;
+      caret-color: var(--gold-lt);
+      line-height: 1.6;
+    }
+    .field-textarea::placeholder { color: var(--text-3); font-size: 0.78rem; }
+    .field-textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold-glow); }
+    .field-textarea.blue-caret:focus { border-color: var(--blue-lt); box-shadow: 0 0 0 1px var(--blue-glow); }
+
+    /* ── DIVIDER ── */
+    .form-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 28px;
+    }
+    .form-divider::before, .form-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .form-divider-label {
+      font-size: 8px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-3);
+    }
+
+    /* ── REMEMBER ── */
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: -12px;
+    }
+    .toggle { position: relative; width: 28px; height: 15px; flex-shrink: 0; }
+    .toggle input { display: none; }
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      background: var(--bg-3);
+      border: 1px solid var(--border-md);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .toggle input:checked + .toggle-track { background: var(--gold); border-color: var(--gold); }
+    .toggle-thumb {
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--text-3);
+      transition: transform 0.3s, background 0.3s;
+      pointer-events: none;
+    }
+    .toggle input:checked ~ .toggle-thumb { transform: translateX(13px); background: var(--bg); }
+    .remember-label {
+      font-size: 10px;
+      color: var(--text-3);
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .memory-badge {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      font-size: 8px;
+      color: var(--gold-lt);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      opacity: 0.8;
+      transition: opacity 0.2s;
+    }
+    .memory-badge:hover { opacity: 1; }
+    .memory-badge.visible { display: flex; }
+    .memory-badge svg { width: 9px; height: 9px; }
+
+    /* ── SUBMIT ── */
+    .btn-submit {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold-hi);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 17px 28px;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-submit::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gold);
+      transform: translateX(-101%);
+      transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+      z-index: 0;
+    }
+    .btn-submit:hover { color: var(--bg); border-color: var(--gold); }
+    .btn-submit:hover::before { transform: translateX(0); }
+    .btn-text, .btn-arrow { position: relative; z-index: 1; }
+    .btn-arrow {
+      width: 16px; height: 16px;
+      transition: transform 0.3s;
+    }
+    .btn-submit:hover .btn-arrow { transform: translateX(4px); }
+    .btn-submit:disabled { opacity: 0.25; cursor: not-allowed; }
+    .btn-submit:disabled::before { transform: translateX(-101%) !important; }
+
+    .btn-submit.reverse-mode { border-color: var(--blue-lt); color: var(--blue-lt); }
+    .btn-submit.reverse-mode::before { background: var(--blue-lt); }
+    .btn-submit.reverse-mode:hover { color: var(--bg); border-color: var(--blue-lt); }
+
+    /* ── LOADER ── */
+    .loader { display: none; flex-direction: column; gap: 12px; margin-top: 20px; }
+    .loader.visible { display: flex; }
+
+    .loader-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.7rem;
+      color: var(--text-3);
+      letter-spacing: 0.08em;
+    }
+    .loader-msg-text { color: var(--text-2); }
+
+    .dots span {
+      display: inline-block;
+      width: 3px; height: 3px;
+      border-radius: 50%;
+      background: var(--gold);
+      margin: 0 2px;
+      animation: dot 1.4s infinite;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    .progress-bar {
+      height: 1px;
+      background: var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-fill {
+      position: absolute;
+      left: 0; top: 0; height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-hi));
+      width: 0%;
+      transition: width 1.2s ease;
+      box-shadow: 0 0 8px var(--gold-glow);
+    }
+    .progress-fill.reverse { background: linear-gradient(90deg, var(--blue), var(--blue-lt)); box-shadow: 0 0 8px var(--blue-glow); }
+
+    .loader-steps { display: flex; flex-direction: column; gap: 4px; }
+    .loader-step {
+      font-size: 10px;
+      color: var(--border-md);
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.4s;
+    }
+    .loader-step.active { color: var(--gold-lt); }
+    .loader-step.done   { color: var(--text-3); }
+    .loader-step-dot {
+      width: 3px; height: 3px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .loader-step.active .loader-step-dot { animation: pulse 1s infinite; }
+
+    /* ── STATUS ── */
+    .status-box {
+      display: none;
+      margin-top: 20px;
+      padding: 18px 22px;
+      border-left: 1px solid var(--gold);
+      background: var(--gold-bg);
+      animation: fadeUp 0.4s ease forwards;
+    }
+    .status-box.error { border-color: var(--red); background: rgba(138,58,42,0.07); }
+    .status-box.visible { display: block; }
+
+    .status-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
+      font-weight: 400;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+    .status-body { font-size: 0.74rem; color: var(--text-3); line-height: 1.7; }
+
+    .form-note {
+      margin-top: 18px;
+      font-size: 0.62rem;
+      color: var(--text-3);
+      letter-spacing: 0.06em;
+      text-align: center;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes dot {
+      0%, 80%, 100% { transform: scale(0.5); opacity: 0.3; }
+      40%            { transform: scale(1); opacity: 1; }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.25; }
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: fadeUp 0.6s ease forwards;
+    }
+    .fade-in:nth-child(1) { animation-delay: 0.05s; }
+    .fade-in:nth-child(2) { animation-delay: 0.12s; }
+    .fade-in:nth-child(3) { animation-delay: 0.2s; }
+    .fade-in:nth-child(4) { animation-delay: 0.28s; }
+    .fade-in:nth-child(5) { animation-delay: 0.36s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .page { grid-template-columns: 1fr; }
+      .panel-left {
+        position: static;
+        height: auto;
+        padding: 36px 28px 40px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .panel-right { padding: 40px 28px 60px; }
+      .form-inner { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ── LEFT PANEL ── -->
+  <aside class="panel-left">
+
+    <div class="logo-wrap fade-in">
+      <img src="https://kaimenglobal.com/wp-content/uploads/2022/12/kaimen-global-partners-black-logo-1.png" alt="Kaimen Global Partners" />
+    </div>
+
+    <p class="eyebrow fade-in">Intelligence Platform</p>
+
+    <h1 class="headline fade-in" id="left-headline">
+      Market intelligence,<br /><em>precisely crafted</em><br />for global expansion.
+    </h1>
+
+    <p class="descriptor fade-in" id="left-descriptor">
+      Enter a brand and we map the landscape — competitors, distributors, and strategic partners — across your target markets, delivered as a professional report.
+    </p>
+
+    <!-- Mode switcher -->
+    <div class="mode-switcher fade-in">
+      <div class="mode-slider" id="mode-slider"></div>
+      <button class="mode-btn active" id="mode-brand" onclick="switchMode('brand')">
+        <svg class="mode-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+          <circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
+        </svg>
+        Brand
+      </button>
+      <button class="mode-btn" id="mode-reverse" onclick="switchMode('reverse')">
+        <svg class="mode-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M2 8h12M10 5l4 3-4 3"/><path d="M4 3v10"/>
+        </svg>
+        Reverse
+      </button>
+    </div>
+
+    <!-- Pipeline brand -->
+    <div class="pipeline" id="pipeline-brand">
+      <p class="pipeline-label">Workflow — Brand Analysis</p>
+      <div class="pipeline-steps">
+        <div class="pipeline-step">
+          <div class="pipeline-dot"><div class="pipeline-dot-inner"></div></div>
+          <div class="pipeline-step-text"><strong>Brand Scraping</strong>Website, imagery &amp; identity extraction</div>
+        </div>
+        <div class="pipeline-step">
+          <div class="pipeline-dot"><div class="pipeline-dot-inner"></div></div>
+          <div class="pipeline-step-text"><strong>Market Research</strong>Competitors, distributors, partners</div>
+        </div>
+        <div class="pipeline-step">
+          <div class="pipeline-dot"><div class="pipeline-dot-inner"></div></div>
+          <div class="pipeline-step-text"><strong>Intelligence Report</strong>PDF delivered to your inbox</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pipeline reverse -->
+    <div class="pipeline" id="pipeline-reverse" style="display:none;">
+      <p class="pipeline-label">Workflow — Portfolio Matching</p>
+      <div class="pipeline-steps">
+        <div class="pipeline-step">
+          <div class="pipeline-dot"><div class="pipeline-dot-inner blue"></div></div>
+          <div class="pipeline-step-text"><strong>Portfolio Scraping</strong>Distributor profile &amp; current portfolio</div>
+        </div>
+        <div class="pipeline-step">
+          <div class="pipeline-dot"><div class="pipeline-dot-inner blue"></div></div>
+          <div class="pipeline-step-text"><strong>Gap Analysis</strong>Missing categories &amp; target brands</div>
+        </div>
+        <div class="pipeline-step">
+          <div class="pipeline-dot"><div class="pipeline-dot-inner blue"></div></div>
+          <div class="pipeline-step-text"><strong>Outreach Emails</strong>Ready-to-send proposals per brand</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-strip">
+      <div class="stat-item">
+        <span class="stat-num" id="stat-count">0</span>
+        <span class="stat-label">Analyses run</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">n8n</span>
+        <span class="stat-label">Automation</span>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="history-section">
+      <div class="history-title">
+        Recent
+        <button class="history-clear" onclick="clearHistory()">Clear</button>
+      </div>
+      <div class="history-list" id="history-list">
+        <p class="history-empty">No analyses yet</p>
+      </div>
+      <div class="db-badge">
+        <span class="db-dot"></span>
+        Connected · app.parenas.me
+      </div>
+    </div>
+
+    <p class="left-footer">Kaimen Global Partners · Internal use only</p>
+
+  </aside>
+
+  <!-- ── RIGHT PANEL ── -->
+  <main class="panel-right">
+    <div class="form-inner">
+
+      <!-- ── BRAND FORM ── -->
+      <div class="workflow-panel active" id="panel-brand">
+
+        <div class="form-header fade-in">
+          <div class="form-tag">
+            <span class="form-tag-dot"></span>
+            Brand Analysis
+          </div>
+          <h2 class="form-label-main">Analyse a brand,<br /><em>map its market.</em></h2>
+          <p class="form-sub">Enter the brand details below. The workflow scrapes the website, researches the competitive landscape, and delivers a structured intelligence report to your inbox.</p>
+        </div>
+
+        <div class="field-group fade-in">
+          <div class="field">
+            <label class="field-label" for="brand-name">
+              Brand Name
+              <span class="field-hint">Official name</span>
+            </label>
+            <input class="field-input" id="brand-name" type="text" placeholder="e.g. Pernod Ricard, Glenfiddich…" autocomplete="off" maxlength="200" />
+            <div class="field-line"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="brand-url">
+              Brand Website
+              <span class="field-hint">Full URL with https://</span>
+            </label>
+            <input class="field-input" id="brand-url" type="url" placeholder="https://www.brand.com" autocomplete="off" maxlength="500" />
+            <div class="field-line"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="brand-email">
+              Recipient Email
+              <span class="memory-badge" id="badge-brand" onclick="useStoredEmail('brand-email')" title="Use saved email">
+                <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 3l3 2 3-2"/><rect x="1" y="2" width="8" height="6" rx="0.5"/></svg>
+                Saved
+              </span>
+            </label>
+            <input class="field-input" id="brand-email" type="email" placeholder="report@company.com" autocomplete="off" maxlength="254" />
+            <div class="field-line"></div>
+          </div>
+        </div>
+
+        <div class="form-divider fade-in">
+          <span class="form-divider-label">Optional context</span>
+        </div>
+
+        <div class="field-group fade-in">
+          <div class="field">
+            <label class="field-label" for="brand-context">Additional Notes</label>
+            <textarea class="field-textarea" id="brand-context" placeholder="Target markets, specific competitors, strategic focus areas…" rows="3" maxlength="1000"></textarea>
+          </div>
+
+          <div class="remember-row">
+            <label class="toggle">
+              <input type="checkbox" id="remember-email-brand" />
+              <span class="toggle-track"></span>
+              <span class="toggle-thumb"></span>
+            </label>
+            <label class="remember-label" for="remember-email-brand">Remember my email address</label>
+          </div>
+        </div>
+
+        <div class="fade-in">
+          <button class="btn-submit" id="submit-brand" onclick="handleBrandSubmit()">
+            <span class="btn-text">Generate Report</span>
+            <svg class="btn-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+              <path d="M3 8h10M9 4l4 4-4 4"/>
+            </svg>
+          </button>
+
+          <div class="loader" id="loader-brand">
+            <div class="loader-top">
+              <span class="dots"><span></span><span></span><span></span></span>
+              <span class="loader-msg-text" id="loader-msg-brand">Initialising…</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-brand"></div>
+            </div>
+            <div class="loader-steps">
+              <div class="loader-step" id="bls-1"><div class="loader-step-dot"></div>Scraping brand website</div>
+              <div class="loader-step" id="bls-2"><div class="loader-step-dot"></div>Extracting brand DNA</div>
+              <div class="loader-step" id="bls-3"><div class="loader-step-dot"></div>Generating market queries</div>
+              <div class="loader-step" id="bls-4"><div class="loader-step-dot"></div>Researching franchisers &amp; partners</div>
+              <div class="loader-step" id="bls-5"><div class="loader-step-dot"></div>Building intelligence report</div>
+              <div class="loader-step" id="bls-6"><div class="loader-step-dot"></div>Saving to Kaimen database</div>
+              <div class="loader-step" id="bls-7"><div class="loader-step-dot"></div>Sending PDF to your inbox</div>
+            </div>
+          </div>
+
+          <div class="status-box" id="status-box">
+            <div class="status-title" id="status-title"></div>
+            <div class="status-body" id="status-body"></div>
+          </div>
+
+          <p class="form-note">Press Enter to submit · Results delivered by email</p>
+        </div>
+
+      </div>
+
+      <!-- ── REVERSE FORM ── -->
+      <div class="workflow-panel" id="panel-reverse">
+
+        <div class="form-header fade-in">
+          <div class="form-tag blue-tag">
+            <span class="form-tag-dot blue"></span>
+            Portfolio Matching
+          </div>
+          <h2 class="form-label-main">Analyse a distributor,<br /><em>find the right brands.</em></h2>
+          <p class="form-sub">Enter the distributor details. The workflow analyses their current portfolio, identifies gaps, and generates ready-to-send outreach emails for matched brands.</p>
+        </div>
+
+        <div class="field-group fade-in">
+          <div class="field">
+            <label class="field-label blue" for="dist-name">
+              Distributor Name
+              <span class="field-hint">Official name</span>
+            </label>
+            <input class="field-input blue-caret" id="dist-name" type="text" placeholder="e.g. Eurowingate, Behn Meyer…" autocomplete="off" maxlength="200" />
+            <div class="field-line blue"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label blue" for="dist-url">
+              Distributor Website
+              <span class="field-hint">Full URL with https://</span>
+            </label>
+            <input class="field-input blue-caret" id="dist-url" type="url" placeholder="https://www.distributor.com" autocomplete="off" maxlength="500" />
+            <div class="field-line blue"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label blue" for="dist-email">
+              Recipient Email
+              <span class="memory-badge" id="badge-reverse" onclick="useStoredEmail('dist-email')" title="Use saved email">
+                <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 3l3 2 3-2"/><rect x="1" y="2" width="8" height="6" rx="0.5"/></svg>
+                Saved
+              </span>
+            </label>
+            <input class="field-input blue-caret" id="dist-email" type="email" placeholder="report@company.com" autocomplete="off" maxlength="254" />
+            <div class="field-line blue"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label blue" for="dist-markets">
+              Target Markets
+              <span class="field-hint">Optional</span>
+            </label>
+            <input class="field-input blue-caret" id="dist-markets" type="text" placeholder="e.g. Spain, Germany, South Korea…" autocomplete="off" maxlength="300" />
+            <div class="field-line blue"></div>
+          </div>
+        </div>
+
+        <div class="form-divider fade-in">
+          <span class="form-divider-label">Optional context</span>
+        </div>
+
+        <div class="field-group fade-in">
+          <div class="field">
+            <label class="field-label blue" for="dist-context">Additional Notes</label>
+            <textarea class="field-textarea blue-caret" id="dist-context" placeholder="Category focus, price tier, exclusivity requirements…" rows="3" maxlength="1000"></textarea>
+          </div>
+
+          <div class="remember-row">
+            <label class="toggle">
+              <input type="checkbox" id="remember-email-reverse" />
+              <span class="toggle-track"></span>
+              <span class="toggle-thumb"></span>
+            </label>
+            <label class="remember-label" for="remember-email-reverse">Remember my email address</label>
+          </div>
+        </div>
+
+        <div class="fade-in">
+          <button class="btn-submit reverse-mode" id="submit-reverse" onclick="handleReverseSubmit()">
+            <span class="btn-text">Run Matching</span>
+            <svg class="btn-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+              <path d="M3 8h10M9 4l4 4-4 4"/>
+            </svg>
+          </button>
+
+          <div class="loader" id="loader-reverse">
+            <div class="loader-top">
+              <span class="dots"><span></span><span></span><span></span></span>
+              <span class="loader-msg-text" id="loader-msg-reverse">Initialising…</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill reverse" id="progress-reverse"></div>
+            </div>
+            <div class="loader-steps">
+              <div class="loader-step" id="rls-1"><div class="loader-step-dot"></div>Scraping distributor website</div>
+              <div class="loader-step" id="rls-2"><div class="loader-step-dot"></div>Analysing portfolio</div>
+              <div class="loader-step" id="rls-3"><div class="loader-step-dot"></div>Identifying gaps</div>
+              <div class="loader-step" id="rls-4"><div class="loader-step-dot"></div>Matching target brands</div>
+              <div class="loader-step" id="rls-5"><div class="loader-step-dot"></div>Drafting outreach emails</div>
+              <div class="loader-step" id="rls-6"><div class="loader-step-dot"></div>Sending report</div>
+            </div>
+          </div>
+
+          <p class="form-note">Press Enter to submit · Results delivered by email</p>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+</div>
+
+<script>
+  const WEBHOOK_BRAND   = 'https://app.parenas.me/webhook/fed1ec7a-89b1-4749-b95f-011be9c787ec';
+  const WEBHOOK_REVERSE = 'https://app.parenas.me/webhook/kaimen-reverse-matching';
+
+  const STORAGE_KEYS = { email: 'kaimen_saved_email', history: 'kaimen_history' };
+
+  let currentMode = 'brand';
+  let lastSubmitTime = 0;
+  const SUBMIT_COOLDOWN_MS = 30000;
+
+  function switchMode(mode) {
+    currentMode = mode;
+    document.getElementById('mode-brand').classList.toggle('active', mode === 'brand');
+    document.getElementById('mode-reverse').classList.toggle('active', mode === 'reverse');
+    const slider = document.getElementById('mode-slider');
+    slider.classList.toggle('right', mode === 'reverse');
+    slider.classList.toggle('reverse', mode === 'reverse');
+    document.getElementById('panel-brand').classList.toggle('active', mode === 'brand');
+    document.getElementById('panel-reverse').classList.toggle('active', mode === 'reverse');
+    document.getElementById('pipeline-brand').style.display = mode === 'brand' ? 'block' : 'none';
+    document.getElementById('pipeline-reverse').style.display = mode === 'reverse' ? 'block' : 'none';
+    document.getElementById('status-box').classList.remove('visible', 'error');
+
+    const hl   = document.getElementById('left-headline');
+    const desc = document.getElementById('left-descriptor');
+    if (mode === 'brand') {
+      hl.innerHTML  = 'Market intelligence,<br /><em>precisely crafted</em><br />for global expansion.';
+      desc.textContent = 'Enter a brand and we map the landscape — competitors, distributors, and strategic partners — across your target markets, delivered as a professional report.';
+    } else {
+      hl.innerHTML  = 'Reverse matching,<br /><em>brands that fit</em><br />your portfolio.';
+      desc.textContent = 'Enter a distributor and we analyse their portfolio gaps, identify target brands with strategic fit, and generate ready-to-send outreach proposals.';
+    }
+  }
+
+  function loadMemory() {
+    const saved = localStorage.getItem(STORAGE_KEYS.email);
+    if (saved) {
+      document.querySelectorAll('.memory-badge').forEach(b => b.classList.add('visible'));
+      document.getElementById('remember-email-brand').checked   = true;
+      document.getElementById('remember-email-reverse').checked = true;
+    }
+    renderHistory();
+    updateStatCount();
+  }
+
+  function useStoredEmail(fieldId) {
+    const saved = localStorage.getItem(STORAGE_KEYS.email);
+    if (saved) document.getElementById(fieldId).value = saved;
+  }
+
+  function saveEmail(email) {
+    localStorage.setItem(STORAGE_KEYS.email, email);
+    document.querySelectorAll('.memory-badge').forEach(b => b.classList.add('visible'));
+  }
+
+  function getHistory() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || '[]'); }
+    catch { return []; }
+  }
+
+  function addToHistory(entry) {
+    const h = getHistory();
+    h.unshift({ ...entry, id: Date.now() });
+    localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(h.slice(0, 20)));
+    renderHistory();
+    updateStatCount();
+  }
+
+  function updateHistoryStatus(id, status) {
+    const h = getHistory();
+    const idx = h.findIndex(x => x.id === id);
+    if (idx !== -1) { h[idx].status = status; localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(h)); renderHistory(); }
+  }
+
+  function updateStatCount() {
+    document.getElementById('stat-count').textContent = getHistory().length;
+  }
+
+  function clearHistory() {
+    localStorage.removeItem(STORAGE_KEYS.history);
+    renderHistory();
+    updateStatCount();
+  }
+
+  function renderHistory() {
+    const c = document.getElementById('history-list');
+    const h = getHistory();
+    if (!h.length) { c.innerHTML = '<p class="history-empty">No analyses yet</p>'; return; }
+    c.innerHTML = h.map(entry => {
+      const type = entry.type || 'brand';
+      const name = type === 'brand' ? (entry.brand_name || '—') : (entry.dist_name || '—');
+      const date = new Date(entry.id).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+      return `<div class="history-item" onclick='reloadEntry(${JSON.stringify(entry)})'>
+        <div class="history-status ${entry.status || 'pending'}"></div>
+        <span class="history-type-tag ${type}">${type === 'brand' ? 'B→M' : 'D→B'}</span>
+        <div class="history-item-info">
+          <div class="history-brand">${escapeHtml(name)}</div>
+          <div class="history-meta">${escapeHtml(entry.recipient_email || entry.dist_email || '')} · ${date}</div>
+        </div>
+        <span class="history-reload">↺</span>
+      </div>`;
+    }).join('');
+  }
+
+  function reloadEntry(entry) {
+    const type = entry.type || 'brand';
+    switchMode(type);
+    if (type === 'brand') {
+      document.getElementById('brand-name').value    = entry.brand_name || '';
+      document.getElementById('brand-url').value     = entry.brand_url || '';
+      document.getElementById('brand-email').value   = entry.recipient_email || '';
+      document.getElementById('brand-context').value = entry.context || '';
+    } else {
+      document.getElementById('dist-name').value     = entry.dist_name || '';
+      document.getElementById('dist-url').value      = entry.dist_url || '';
+      document.getElementById('dist-email').value    = entry.dist_email || '';
+      document.getElementById('dist-markets').value  = entry.dist_markets || '';
+      document.getElementById('dist-context').value  = entry.context || '';
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function animateLoader(prefix, steps, delays) {
+    const msgEl = document.getElementById(`loader-msg-${prefix}`);
+    const fill  = document.getElementById(`progress-${prefix}`);
+    steps.forEach((s, i) => {
+      setTimeout(() => {
+        steps.slice(0, i).forEach(prev => {
+          document.getElementById(prev.id).classList.remove('active');
+          document.getElementById(prev.id).classList.add('done');
+        });
+        document.getElementById(s.id).classList.add('active');
+        msgEl.textContent = s.label;
+        fill.style.width  = s.pct + '%';
+      }, delays[i]);
+    });
+  }
+
+  async function handleBrandSubmit() {
+    const name     = sanitizeText(document.getElementById('brand-name').value.trim(), 200);
+    const url      = document.getElementById('brand-url').value.trim().slice(0, 500);
+    const email    = document.getElementById('brand-email').value.trim().slice(0, 254);
+    const context  = sanitizeText(document.getElementById('brand-context').value.trim(), 1000);
+    const remember = document.getElementById('remember-email-brand').checked;
+
+    if (!name)                         { showStatus('error', 'Brand name required', 'Please enter the name of the brand you want to analyse.'); return; }
+    if (!url || !isValidUrl(url))       { showStatus('error', 'Valid URL required', 'Please enter the brand\'s full website URL, including https://'); return; }
+    if (!email || !isValidEmail(email)) { showStatus('error', 'Valid email required', 'Please enter the email address where you want to receive the report.'); return; }
+
+    const now = Date.now();
+    if (now - lastSubmitTime < SUBMIT_COOLDOWN_MS) {
+      const secs = Math.ceil((SUBMIT_COOLDOWN_MS - (now - lastSubmitTime)) / 1000);
+      showStatus('error', 'Please wait', `You can submit a new analysis in ${secs} seconds.`);
+      return;
+    }
+    lastSubmitTime = now;
+
+    if (remember) saveEmail(email);
+
+    addToHistory({ type: 'brand', brand_name: name, brand_url: url, recipient_email: email, context, status: 'pending' });
+    const entryId = getHistory()[0].id;
+
+    const btn    = document.getElementById('submit-brand');
+    const loader = document.getElementById('loader-brand');
+    btn.disabled = true;
+    loader.classList.add('visible');
+    document.getElementById('status-box').classList.remove('visible', 'error');
+
+    animateLoader('brand', [
+      { id: 'bls-1', label: 'Scraping brand website…',             pct: 8  },
+      { id: 'bls-2', label: 'Extracting brand DNA…',               pct: 22 },
+      { id: 'bls-3', label: 'Generating market queries…',          pct: 38 },
+      { id: 'bls-4', label: 'Researching franchisers & partners…', pct: 62 },
+      { id: 'bls-5', label: 'Building intelligence report…',       pct: 82 },
+      { id: 'bls-6', label: 'Saving to Kaimen database…',          pct: 91 },
+      { id: 'bls-7', label: 'Sending PDF to your inbox…',          pct: 97 },
+    ], [0, 7000, 16000, 28000, 88000, 180000, 210000]);
+
+    try {
+      const response = await fetch(WEBHOOK_BRAND, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ brand_name: name, brand_url: url, recipient_email: email, context: context || '', timestamp: new Date().toISOString(), workflow: 'brand_analysis' })
+      });
+      document.getElementById('progress-brand').style.width = '100%';
+      if (response.ok) {
+        updateHistoryStatus(entryId, 'sent');
+        showStatus('success', 'Analysis in progress', `The intelligence report for "${name}" is being generated. You'll receive it at ${email} in a few minutes.`);
+        clearBrandForm();
+      } else { throw new Error(`HTTP ${response.status}`); }
+    } catch (err) {
+      updateHistoryStatus(entryId, 'error');
+      showStatus('error', 'Request failed', 'Could not reach the analysis engine. Check your connection or try again.');
+    } finally {
+      btn.disabled = false;
+      loader.classList.remove('visible');
+      document.getElementById('progress-brand').style.width = '0%';
+    }
+  }
+
+  async function handleReverseSubmit() {
+    const name     = sanitizeText(document.getElementById('dist-name').value.trim(), 200);
+    const url      = document.getElementById('dist-url').value.trim().slice(0, 500);
+    const email    = document.getElementById('dist-email').value.trim().slice(0, 254);
+    const markets  = sanitizeText(document.getElementById('dist-markets').value.trim(), 300);
+    const context  = sanitizeText(document.getElementById('dist-context').value.trim(), 1000);
+    const remember = document.getElementById('remember-email-reverse').checked;
+
+    if (!name)                         { showStatus('error', 'Distributor name required', 'Please enter the name of the distributor.'); return; }
+    if (!url || !isValidUrl(url))       { showStatus('error', 'Valid URL required', 'Please enter the distributor\'s full website URL.'); return; }
+    if (!email || !isValidEmail(email)) { showStatus('error', 'Valid email required', 'Please enter the email address for the report.'); return; }
+
+    const now = Date.now();
+    if (now - lastSubmitTime < SUBMIT_COOLDOWN_MS) {
+      const secs = Math.ceil((SUBMIT_COOLDOWN_MS - (now - lastSubmitTime)) / 1000);
+      showStatus('error', 'Please wait', `You can submit a new analysis in ${secs} seconds.`);
+      return;
+    }
+    lastSubmitTime = now;
+
+    if (remember) saveEmail(email);
+
+    addToHistory({ type: 'reverse', dist_name: name, dist_url: url, dist_email: email, dist_markets: markets, context, status: 'pending' });
+    const entryId = getHistory()[0].id;
+
+    const btn    = document.getElementById('submit-reverse');
+    const loader = document.getElementById('loader-reverse');
+    btn.disabled = true;
+    loader.classList.add('visible');
+    document.getElementById('status-box').classList.remove('visible', 'error');
+
+    animateLoader('reverse', [
+      { id: 'rls-1', label: 'Scraping distributor website…', pct: 10 },
+      { id: 'rls-2', label: 'Analysing portfolio…',          pct: 28 },
+      { id: 'rls-3', label: 'Identifying gaps…',             pct: 48 },
+      { id: 'rls-4', label: 'Matching target brands…',       pct: 72 },
+      { id: 'rls-5', label: 'Drafting outreach emails…',     pct: 88 },
+      { id: 'rls-6', label: 'Sending report…',               pct: 97 },
+    ], [0, 6000, 14000, 26000, 70000, 120000]);
+
+    try {
+      const response = await fetch(WEBHOOK_REVERSE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dist_name: name, dist_url: url, recipient_email: email, target_markets: markets || '', context: context || '', timestamp: new Date().toISOString(), workflow: 'reverse_matching' })
+      });
+      document.getElementById('progress-reverse').style.width = '100%';
+      if (response.ok) {
+        updateHistoryStatus(entryId, 'sent');
+        showStatus('success', 'Reverse analysis in progress', `Brand recommendations for "${name}" are being generated. Report will be delivered to ${email}.`);
+        clearReverseForm();
+      } else { throw new Error(`HTTP ${response.status}`); }
+    } catch (err) {
+      updateHistoryStatus(entryId, 'error');
+      showStatus('error', 'Request failed', 'Could not reach the analysis engine. Check your connection or try again.');
+    } finally {
+      btn.disabled = false;
+      loader.classList.remove('visible');
+      document.getElementById('progress-reverse').style.width = '0%';
+    }
+  }
+
+  function clearBrandForm() {
+    ['brand-name','brand-url','brand-email','brand-context'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  }
+  function clearReverseForm() {
+    ['dist-name','dist-url','dist-email','dist-markets','dist-context'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  }
+
+  function showStatus(type, title, body) {
+    const box = document.getElementById('status-box');
+    box.className = 'status-box visible' + (type === 'error' ? ' error' : '');
+    document.getElementById('status-title').textContent = title;
+    document.getElementById('status-body').textContent  = body;
+  }
+
+  function isValidUrl(str) {
+    try {
+      const u = new URL(str);
+      if (!['http:', 'https:'].includes(u.protocol)) return false;
+      const h = u.hostname.toLowerCase();
+      if (h === 'localhost' || h === '0.0.0.0') return false;
+      if (/^127\./.test(h) || /^10\./.test(h) || /^192\.168\./.test(h)) return false;
+      if (/^172\.(1[6-9]|2\d|3[01])\./.test(h)) return false;
+      if (/^169\.254\./.test(h)) return false;
+      if (h.endsWith('.internal') || h.endsWith('.local')) return false;
+      return u.hostname.includes('.');
+    } catch { return false; }
+  }
+  function isValidEmail(str) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(str) && str.length <= 254; }
+  function sanitizeText(str, maxLen = 500) {
+    return String(str || '')
+      .replace(/<[^>]*>/g, '')
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+      .trim()
+      .slice(0, maxLen);
+  }
+  function escapeHtml(str) { return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      if (currentMode === 'brand') handleBrandSubmit();
+      else handleReverseSubmit();
+    }
+  });
+
+  loadMemory();
+</script>
+</body>
+</html>
